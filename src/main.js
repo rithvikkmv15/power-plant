@@ -110,6 +110,11 @@ function update(dt) {
     updateSpriteCollisions(gameState, simDt, canvas.width, canvas.height, hudH, mainH, halfW);
   }
 
+  // Phase 17: Score & Timer HUD tick
+  if (typeof updateHudState === "function") {
+    updateHudState(gameState, simDt);
+  }
+
   // Calculate total output & demand
   const totalOutput = gameState.generators.reduce(
     (sum, g) => sum + (g.active ? g.outputMW : 0),
@@ -155,27 +160,10 @@ function render() {
   const mainH = h - hudH - barH;
   const halfW = Math.round(w * 0.5);
 
-  // 1. Top HUD Bar
-  ctx.fillStyle = "#161b22";
-  ctx.fillRect(0, 0, w, hudH);
-  ctx.strokeStyle = "#30363d";
-  ctx.strokeRect(0, 0, w, hudH);
-
-  const totalOutput = gameState.generators.reduce(
-    (sum, g) => sum + (g.active ? g.outputMW : 0),
-    0
-  );
-  const totalDemand = gameState.districts.reduce((sum, d) => sum + d.demandMW, 0);
-
-  ctx.fillStyle = "#e6edf3";
-  ctx.font = "bold 16px system-ui, sans-serif";
-  ctx.textBaseline = "middle";
-  const hudY = hudH / 2;
-
-  ctx.fillText(`CASH: $${Math.floor(gameState.cash).toLocaleString()} (+$${gameState.netIncome}/s)`, 24, hudY);
-  ctx.fillText(`DEMAND: ${totalDemand} MW  |  OUTPUT: ${totalOutput} MW`, w * 0.34, hudY);
-  ctx.fillText(`FREQ: ${gameState.gridFrequency.toFixed(1)} Hz`, w * 0.68, hudY);
-  ctx.fillText(`Day ${gameState.day}  ${formatTime(gameState.timeOfDay)}  [${gameState.speedMultiplier}x]`, w - 240, hudY);
+  // 1. Top HUD Bar (Phase 17)
+  if (typeof drawHud === "function") {
+    drawHud(ctx, w, hudH, gameState);
+  }
 
   // 2. Left Zone: Power Plant & Generators
   ctx.fillStyle = "#12171e";
