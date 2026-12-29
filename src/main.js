@@ -1,0 +1,180 @@
+/**
+ * Power Plant Simulation — Phase 4: JavaScript Game Engine & Main Loop
+ */
+
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+// Core Simulation State
+const gameState = {
+  cash: 12450,
+  netIncome: 0,
+  gridFrequency: 60.0,
+  day: 1,
+  timeOfDay: 8 * 60, // Minutes since midnight (starts at 08:00)
+  speedMultiplier: 1,
+  isPaused: false,
+
+  coolingEfficiency: 0.85,
+
+  battery: {
+    capacityMWh: 100,
+    chargeMWh: 78,
+    status: "IDLE", // CHARGING | DISCHARGING | IDLE
+  },
+
+  generators: [
+    { id: 1, type: "COAL", active: true, outputMW: 80, maxMW: 100, temp: 62, fuel: 85, throttle: 0.8 },
+    { id: 2, type: "GAS", active: true, outputMW: 65, maxMW: 80, temp: 48, fuel: 70, throttle: 0.81 },
+    { id: 3, type: "EMPTY", active: false, outputMW: 0, maxMW: 0, temp: 0, fuel: 0, throttle: 0 },
+  ],
+
+  districts: [
+    { name: "RESIDENTIAL", demandMW: 45, status: "OK" },
+    { name: "INDUSTRIAL", demandMW: 60, status: "OK" },
+    { name: "COMMERCIAL", demandMW: 35, status: "OK" },
+  ],
+
+  alerts: ["System initialized. Grid stable."],
+};
+
+let lastTimestamp = 0;
+
+/**
+ * Resize canvas to match its display size while keeping crisp rendering.
+ */
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+
+window.addEventListener("resize", resizeCanvas);
+resizeCanvas();
+
+/**
+ * Update simulation state based on elapsed time (dt in seconds).
+ */
+function update(dt) {
+  if (gameState.isPaused) return;
+
+  const simDt = dt * gameState.speedMultiplier;
+
+  // Advance in-game clock (1 real second = 10 in-game minutes at 1x)
+  gameState.timeOfDay += simDt * 10;
+  if (gameState.timeOfDay >= 24 * 60) {
+    gameState.timeOfDay -= 24 * 60;
+    gameState.day += 1;
+  }
+
+  // Calculate total output & demand
+  const totalOutput = gameState.generators.reduce(
+    (sum, g) => sum + (g.active ? g.outputMW : 0),
+    0
+  );
+  const totalDemand = gameState.districts.reduce((sum, d) => sum + d.demandMW, 0);
+
+  // Simple economy tick ($0.60 per MW delivered per second)
+  const deliveredMW = Math.min(totalOutput, totalDemand);
+  gameState.netIncome = Math.round(deliveredMW * 0.6);
+  gameState.cash += gameState.netIncome * simDt;
+
+  // Adjust grid frequency slightly based on supply/demand balance
+  const balance = totalOutput - totalDemand;
+  gameState.gridFrequency = Math.max(
+    55.0,
+    Math.min(65.0, 60.0 + balance * 0.02)
+  );
+}
+
+/**
+ * Format minutes since midnight as HH:MM.
+ */
+function formatTime(totalMinutes) {
+  const hrs = Math.floor(totalMinutes / 60) % 24;
+  const mins = Math.floor(totalMinutes % 60);
+  return `${String(hrs).padStart(2, "0")}:${String(mins).padStart(2, "0")}`;
+}
+
+/**
+ * Render the single-screen 2D layout.
+ */
+function render() {
+  const w = canvas.width;
+  const h = canvas.height;
+
+  // Clear background
+  ctx.fillStyle = "#0d1117";
+  ctx.fillRect(0, 0, w, h);
+
+  const hudH = Math.round(h * 0.1);
+  const barH = Math.round(h * 0.12);
+  const mainH = h - hudH - barH;
+  const halfW = Math.round(w * 0.5);
+
+  // 1. Top HUD Bar
+  ctx.fillStyle = "#161b22";
+  ctx.fillRect(0, 0, w, hudH);
+  ctx.strokeStyle = "#30363d";
+  ctx.strokeRect(0, 0, w, hudH);
+
+  const totalOutput = gameState.generators.reduce(
+    (sum, g) => sum + (g.active ? g.outputMW : 0),
+    0
+  );
+  const totalDemand = gameState.districts.reduce((sum, d) => sum + d.demandMW, 0);
+
+  ctx.fillStyle = "#e6edf3";
+  ctx.font = "bold 16px system-ui, sans-serif";
+  ctx.textBaseline = "middle";
+  const hudY = hudH / 2;
+
+  ctx.fillText(`CASH: $${Math.floor(gameState.cash).toLocaleString()} (+$${gameState.netIncome}/s)`, 24, hudY);
+  ctx.fillText(`DEMAND: ${totalDemand} MW  |  OUTPUT: ${totalOutput} MW`, w * 0.34, hudY);
+  ctx.fillText(`FREQ: ${gameState.gridFrequency.toFixed(1)} Hz`, w * 0.68, hudY);
+  ctx.fillText(`Day ${gameState.day}  ${formatTime(gameState.timeOfDay)}  [${gameState.speedMultiplier}x]`, w - 240, hudY);
+
+  // 2. Left Zone: Power Plant & Generators
+  ctx.fillStyle = "#12171e";
+  ctx.fillRect(0, hudH, halfW, mainH);
+  ctx.strokeStyle = "#30363d";
+  ctx.strokeRect(0, hudH, halfW, mainH);
+
+  ctx.fillStyle = "#8b949e";
+  ctx.font = "bold 14px system-ui, sans-serif";
+  ctx.fillText("POWER PLANT ZONE", 24, hudH + 24);
+
+  // 3. Right Zone: Power Grid & City
+  ctx.fillStyle = "#0f141a";
+  ctx.fillRect(halfW, hudH, w - halfW, mainH);
+  ctx.strokeStyle = "#30363d";
+  ctx.strokeRect(halfW, hudH, w - halfW, mainH);
+
+  ctx.fillStyle = "#8b949e";
+  ctx.fillText("POWER GRID ZONE", halfW + 24, hudH + 24);
+
+  // 4. Bottom Control & Alert Bar
+  ctx.fillStyle = "#161b22";
+  ctx.fillRect(0, h - barH, w, barH);
+  ctx.strokeStyle = "#30363d";
+  ctx.strokeRect(0, h - barH, w, barH);
+
+  ctx.fillStyle = "#58a6ff";
+  ctx.font = "14px system-ui, sans-serif";
+  ctx.fillText(`ALERT: ${gameState.alerts[0]}`, 24, h - barH / 2);
+}
+
+/**
+ * Main game loop powered by requestAnimationFrame.
+ */
+function gameLoop(timestamp) {
+  if (!lastTimestamp) lastTimestamp = timestamp;
+  const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.1);
+  lastTimestamp = timestamp;
+
+  update(dt);
+  render();
+
+  requestAnimationFrame(gameLoop);
+}
+
+requestAnimationFrame(gameLoop);
