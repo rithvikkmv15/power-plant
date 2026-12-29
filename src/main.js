@@ -194,6 +194,11 @@ function render() {
     drawLevel1Banner(ctx, w, hudH, gameState);
   }
 
+  // Draw Phase 12 Level 1 Completion / Failure Overlay
+  if (typeof drawLevel1Overlay === "function") {
+    drawLevel1Overlay(ctx, w, h, gameState);
+  }
+
   ctx.fillStyle = "#8b949e";
   ctx.font = "bold 14px system-ui, sans-serif";
   ctx.fillText("POWER GRID ZONE", halfW + 24, hudH + 24);
@@ -228,12 +233,18 @@ function gameLoop(timestamp) {
   if (typeof initGeneratorControls === "function") {
   initGeneratorControls(canvas, gameState);
 }
+if (typeof initLevel1OverlayControls === "function") {
+  initLevel1OverlayControls(canvas);
+}
 
 requestAnimationFrame(gameLoop);
 }
 
 if (typeof initGeneratorControls === "function") {
   initGeneratorControls(canvas, gameState);
+}
+if (typeof initLevel1OverlayControls === "function") {
+  initLevel1OverlayControls(canvas);
 }
 
 requestAnimationFrame(gameLoop);
