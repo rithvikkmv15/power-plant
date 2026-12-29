@@ -179,6 +179,11 @@ function render() {
     drawDemandTracker(ctx, w, h, hudH, barH, mainH, halfW, gameState);
   }
 
+  // Draw Phase 10 Level 1 Static Obstacles
+  if (typeof drawObstacles === "function") {
+    drawObstacles(ctx, w, h);
+  }
+
   ctx.fillStyle = "#8b949e";
   ctx.font = "bold 14px system-ui, sans-serif";
   ctx.fillText("POWER GRID ZONE", halfW + 24, hudH + 24);
