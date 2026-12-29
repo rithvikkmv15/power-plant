@@ -39,13 +39,26 @@ const gameState = {
 };
 
 let lastTimestamp = 0;
+let layout = { w: 1280, h: 720, hudH: 72, barH: 86, mainH: 562, halfW: 640 };
 
 /**
- * Resize canvas to match its display size while keeping crisp rendering.
+ * Resize canvas and cache layout dimensions for optimal per-frame rendering.
  */
 function resizeCanvas() {
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  canvas.width = w;
+  canvas.height = h;
+  const hudH = Math.round(h * 0.1);
+  const barH = Math.round(h * 0.12);
+  layout = {
+    w,
+    h,
+    hudH,
+    barH,
+    mainH: h - hudH - barH,
+    halfW: Math.round(w * 0.5),
+  };
 }
 
 window.addEventListener("resize", resizeCanvas);
