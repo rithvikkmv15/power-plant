@@ -101,6 +101,15 @@ function update(dt) {
     updateLevel2(gameState, simDt);
   }
 
+  // Phase 16: Sprite Collision System tick
+  if (typeof updateSpriteCollisions === "function") {
+    const hudH = Math.round(canvas.height * 0.1);
+    const barH = Math.round(canvas.height * 0.12);
+    const mainH = canvas.height - hudH - barH;
+    const halfW = Math.round(canvas.width * 0.5);
+    updateSpriteCollisions(gameState, simDt, canvas.width, canvas.height, hudH, mainH, halfW);
+  }
+
   // Calculate total output & demand
   const totalOutput = gameState.generators.reduce(
     (sum, g) => sum + (g.active ? g.outputMW : 0),
