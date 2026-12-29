@@ -66,6 +66,11 @@ function update(dt) {
     gameState.day += 1;
   }
 
+  // Phase 7: Power Generation System tick
+  if (typeof updatePowerGeneration === "function") {
+    updatePowerGeneration(gameState, simDt);
+  }
+
   // Calculate total output & demand
   const totalOutput = gameState.generators.reduce(
     (sum, g) => sum + (g.active ? g.outputMW : 0),
