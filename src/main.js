@@ -149,7 +149,13 @@ function render() {
   ctx.strokeStyle = "#30363d";
   ctx.strokeRect(halfW, hudH, w - halfW, mainH);
 
+  // Draw Phase 5 Background (Power Plant Environment & Electrical Grid)
+  if (typeof drawBackground === "function") {
+    drawBackground(ctx, w, h, hudH, barH, mainH, halfW, gameState);
+  }
+
   ctx.fillStyle = "#8b949e";
+  ctx.font = "bold 14px system-ui, sans-serif";
   ctx.fillText("POWER GRID ZONE", halfW + 24, hudH + 24);
 
   // 4. Bottom Control & Alert Bar
