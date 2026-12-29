@@ -71,6 +71,11 @@ function update(dt) {
     updatePowerGeneration(gameState, simDt);
   }
 
+  // Phase 8: Power Demand & Consumption Tracking tick
+  if (typeof updateDemandTracking === "function") {
+    updateDemandTracking(gameState, simDt);
+  }
+
   // Calculate total output & demand
   const totalOutput = gameState.generators.reduce(
     (sum, g) => sum + (g.active ? g.outputMW : 0),
@@ -162,6 +167,11 @@ function render() {
   // Draw Phase 6 Generator Sprites & Interactive Controls
   if (typeof drawGenerators === "function") {
     drawGenerators(ctx, halfW, hudH, mainH, gameState);
+  }
+
+  // Draw Phase 8 Demand & Consumption Tracker
+  if (typeof drawDemandTracker === "function") {
+    drawDemandTracker(ctx, w, h, hudH, barH, mainH, halfW, gameState);
   }
 
   ctx.fillStyle = "#8b949e";
