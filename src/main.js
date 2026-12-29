@@ -91,6 +91,11 @@ function update(dt) {
     updateDualTargets(gameState, simDt);
   }
 
+  // Phase 14: Dynamic Hazard System tick
+  if (typeof updateHazards === "function") {
+    updateHazards(gameState, simDt, canvas.width, canvas.height, Math.round(canvas.height * 0.1), Math.round(canvas.width * 0.5));
+  }
+
   // Calculate total output & demand
   const totalOutput = gameState.generators.reduce(
     (sum, g) => sum + (g.active ? g.outputMW : 0),
@@ -202,6 +207,11 @@ function render() {
   // Draw Phase 13 Dual Targets (Level 2+)
   if (typeof drawDualTargets === "function") {
     drawDualTargets(ctx, w, hudH, mainH, halfW, gameState);
+  }
+
+  // Draw Phase 14 Dynamic Hazards
+  if (typeof drawHazards === "function") {
+    drawHazards(ctx, gameState);
   }
 
   // Draw Phase 12 Level 1 Completion / Failure Overlay
