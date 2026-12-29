@@ -96,6 +96,11 @@ function update(dt) {
     updateHazards(gameState, simDt, canvas.width, canvas.height, Math.round(canvas.height * 0.1), Math.round(canvas.width * 0.5));
   }
 
+  // Phase 15: Level 2 Progression tick
+  if (typeof updateLevel2 === "function") {
+    updateLevel2(gameState, simDt);
+  }
+
   // Calculate total output & demand
   const totalOutput = gameState.generators.reduce(
     (sum, g) => sum + (g.active ? g.outputMW : 0),
@@ -212,6 +217,11 @@ function render() {
   // Draw Phase 14 Dynamic Hazards
   if (typeof drawHazards === "function") {
     drawHazards(ctx, gameState);
+  }
+
+  // Draw Phase 15 Level 2 Objective Banner
+  if (typeof drawLevel2Banner === "function") {
+    drawLevel2Banner(ctx, w, hudH, gameState);
   }
 
   // Draw Phase 12 Level 1 Completion / Failure Overlay
