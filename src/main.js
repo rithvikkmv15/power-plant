@@ -76,6 +76,11 @@ function update(dt) {
     updateDemandTracking(gameState, simDt);
   }
 
+  // Phase 9: Generation & Demand Balancing tick
+  if (typeof updateGridBalance === "function") {
+    updateGridBalance(gameState, simDt);
+  }
+
   // Calculate total output & demand
   const totalOutput = gameState.generators.reduce(
     (sum, g) => sum + (g.active ? g.outputMW : 0),
@@ -187,6 +192,11 @@ function render() {
   ctx.fillStyle = "#58a6ff";
   ctx.font = "14px system-ui, sans-serif";
   ctx.fillText(`ALERT: ${gameState.alerts[0]}`, 24, h - barH / 2);
+
+  // Draw Phase 9 Grid Balance & Stability Gauge
+  if (typeof drawBalanceGauge === "function") {
+    drawBalanceGauge(ctx, w, h, hudH, barH, mainH, halfW, gameState);
+  }
 }
 
 /**
