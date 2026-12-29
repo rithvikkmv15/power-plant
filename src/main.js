@@ -86,6 +86,11 @@ function update(dt) {
     updateLevel1(gameState, simDt);
   }
 
+  // Phase 13: Dual Target System tick (Level 2+)
+  if (typeof updateDualTargets === "function") {
+    updateDualTargets(gameState, simDt);
+  }
+
   // Calculate total output & demand
   const totalOutput = gameState.generators.reduce(
     (sum, g) => sum + (g.active ? g.outputMW : 0),
@@ -192,6 +197,11 @@ function render() {
   // Draw Phase 11 Level 1 Two-Step Objective Banner
   if (typeof drawLevel1Banner === "function") {
     drawLevel1Banner(ctx, w, hudH, gameState);
+  }
+
+  // Draw Phase 13 Dual Targets (Level 2+)
+  if (typeof drawDualTargets === "function") {
+    drawDualTargets(ctx, w, hudH, mainH, halfW, gameState);
   }
 
   // Draw Phase 12 Level 1 Completion / Failure Overlay
