@@ -254,6 +254,22 @@ function render() {
   if (typeof drawBalanceGauge === "function") {
     drawBalanceGauge(ctx, w, h, hudH, barH, mainH, halfW, gameState);
   }
+
+  // Draw Phase 19 Restart Button in Bottom Control Bar
+  const rstW = 96;
+  const rstH = 30;
+  const rstX = w - 24 - 180 - 20 - rstW;
+  const rstY = h - barH / 2 - rstH / 2;
+  ctx.fillStyle = "#30363d";
+  ctx.fillRect(rstX, rstY, rstW, rstH);
+  ctx.strokeStyle = "#8b949e";
+  ctx.strokeRect(rstX, rstY, rstW, rstH);
+  ctx.fillStyle = "#e6edf3";
+  ctx.font = "bold 12px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("RESTART", rstX + rstW / 2, rstY + rstH / 2);
+  ctx.textAlign = "left";
 }
 
 /**
@@ -277,6 +293,21 @@ if (typeof initEndScreenControls === "function") {
   initEndScreenControls(canvas, gameState);
 }
 
+// Phase 19: Bottom Bar Restart Button click handler
+canvas.addEventListener("mousedown", (e) => {
+  const rect = canvas.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+  const barH = Math.round(canvas.height * 0.12);
+  const rstW = 96;
+  const rstH = 30;
+  const rstX = canvas.width - 24 - 180 - 20 - rstW;
+  const rstY = canvas.height - barH / 2 - rstH / 2;
+  if (x >= rstX && x <= rstX + rstW && y >= rstY && y <= rstY + rstH) {
+    window.location.reload();
+  }
+});
+
 requestAnimationFrame(gameLoop);
 }
 
@@ -289,5 +320,20 @@ if (typeof initLevel1OverlayControls === "function") {
 if (typeof initEndScreenControls === "function") {
   initEndScreenControls(canvas, gameState);
 }
+
+// Phase 19: Bottom Bar Restart Button click handler
+canvas.addEventListener("mousedown", (e) => {
+  const rect = canvas.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+  const barH = Math.round(canvas.height * 0.12);
+  const rstW = 96;
+  const rstH = 30;
+  const rstX = canvas.width - 24 - 180 - 20 - rstW;
+  const rstY = canvas.height - barH / 2 - rstH / 2;
+  if (x >= rstX && x <= rstX + rstW && y >= rstY && y <= rstY + rstH) {
+    window.location.reload();
+  }
+});
 
 requestAnimationFrame(gameLoop);
