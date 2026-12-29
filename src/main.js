@@ -81,6 +81,11 @@ function update(dt) {
     updateGridBalance(gameState, simDt);
   }
 
+  // Phase 11: Level 1 Two-Step Progression tick
+  if (typeof updateLevel1 === "function") {
+    updateLevel1(gameState, simDt);
+  }
+
   // Calculate total output & demand
   const totalOutput = gameState.generators.reduce(
     (sum, g) => sum + (g.active ? g.outputMW : 0),
@@ -182,6 +187,11 @@ function render() {
   // Draw Phase 10 Level 1 Static Obstacles
   if (typeof drawObstacles === "function") {
     drawObstacles(ctx, w, h);
+  }
+
+  // Draw Phase 11 Level 1 Two-Step Objective Banner
+  if (typeof drawLevel1Banner === "function") {
+    drawLevel1Banner(ctx, w, hudH, gameState);
   }
 
   ctx.fillStyle = "#8b949e";
