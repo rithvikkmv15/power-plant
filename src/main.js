@@ -154,6 +154,11 @@ function render() {
     drawBackground(ctx, w, h, hudH, barH, mainH, halfW, gameState);
   }
 
+  // Draw Phase 6 Generator Sprites & Interactive Controls
+  if (typeof drawGenerators === "function") {
+    drawGenerators(ctx, halfW, hudH, mainH, gameState);
+  }
+
   ctx.fillStyle = "#8b949e";
   ctx.font = "bold 14px system-ui, sans-serif";
   ctx.fillText("POWER GRID ZONE", halfW + 24, hudH + 24);
@@ -180,7 +185,15 @@ function gameLoop(timestamp) {
   update(dt);
   render();
 
-  requestAnimationFrame(gameLoop);
+  if (typeof initGeneratorControls === "function") {
+  initGeneratorControls(canvas, gameState);
+}
+
+requestAnimationFrame(gameLoop);
+}
+
+if (typeof initGeneratorControls === "function") {
+  initGeneratorControls(canvas, gameState);
 }
 
 requestAnimationFrame(gameLoop);
