@@ -115,6 +115,11 @@ function update(dt) {
     updateHudState(gameState, simDt);
   }
 
+  // Phase 18: Win / Blackout / Game-Over state evaluation
+  if (typeof updateGameOverStates === "function") {
+    updateGameOverStates(gameState);
+  }
+
   // Calculate total output & demand
   const totalOutput = gameState.generators.reduce(
     (sum, g) => sum + (g.active ? g.outputMW : 0),
@@ -222,8 +227,13 @@ function render() {
   }
 
   // Draw Phase 12 Level 1 Completion / Failure Overlay
-  if (typeof drawLevel1Overlay === "function") {
+  if (typeof drawLevel1Overlay === "function" && !gameState.endState) {
     drawLevel1Overlay(ctx, w, h, gameState);
+  }
+
+  // Draw Phase 18 Victory / Blackout / Game-Over Screen
+  if (typeof drawEndScreen === "function") {
+    drawEndScreen(ctx, w, h, gameState);
   }
 
   ctx.fillStyle = "#8b949e";
@@ -263,6 +273,9 @@ function gameLoop(timestamp) {
 if (typeof initLevel1OverlayControls === "function") {
   initLevel1OverlayControls(canvas);
 }
+if (typeof initEndScreenControls === "function") {
+  initEndScreenControls(canvas, gameState);
+}
 
 requestAnimationFrame(gameLoop);
 }
@@ -272,6 +285,9 @@ if (typeof initGeneratorControls === "function") {
 }
 if (typeof initLevel1OverlayControls === "function") {
   initLevel1OverlayControls(canvas);
+}
+if (typeof initEndScreenControls === "function") {
+  initEndScreenControls(canvas, gameState);
 }
 
 requestAnimationFrame(gameLoop);
